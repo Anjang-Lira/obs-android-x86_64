@@ -1,0 +1,39 @@
+name: OBS x86_64 APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v5
+      - name: JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Gradle 9.5.1
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: 9.5.1
+      - name: Unpack build script
+        run: base64 -d scripts/build.sh.gz.b64 | gunzip > scripts/build.sh
+      - name: Build x86_64 APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ABI: x86_64
+        run: bash scripts/build.sh
+      - name: Upload APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: obs-android-x86_64-${{ github.run_number }}
+          path: |
+            OBS-Android-x86_64-release.apk
+            diagnostics.txt
+          if-no-files-found: warn
+          retention-days: 7
