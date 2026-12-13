@@ -21,10 +21,11 @@ jobs:
         with:
           gradle-version: 9.5.1
       - name: Unpack build script
-        run: base64 -d scripts/build.sh.gz.b64 | gunzip > scripts/build.sh
+        run: cat scripts/parts/build.sh.gz.b64.p1 scripts/parts/build.sh.gz.b64.p2 scripts/parts/build.sh.gz.b64.p3 | base64 -d | gunzip > scripts/build.sh
       - name: Build x86_64 APK
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           ABI: x86_64
         run: bash scripts/build.sh
       - name: Upload APK
